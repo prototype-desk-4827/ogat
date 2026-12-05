@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1418">
+<title>أوجات · وجدات</title>
+<meta name="description" content="أوجات، عين حورس. رمز الحماية والشفاء والكمال عند المصريين القدماء.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B1418;
+    --ink-2:#0F1E26;
+    --gold:#C9A961;
+    --gold-soft:#E0C78C;
+    --sand:#F1E7D6;
+    --muted:rgba(241,231,214,.62);
+    --line:rgba(201,169,97,.28);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(120% 70% at 50% 0%, #16303c 0%, rgba(15,30,38,0) 60%),
+      var(--ink);
+    color:var(--sand);
+    font-family:"Cairo", system-ui, "Segoe UI", Tahoma, sans-serif;
+    font-weight:300;
+    line-height:1.9;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:0 22px 56px}
+
+  /* top bar */
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0 8px}
+  .bar .mark{width:30px;height:auto;opacity:.95}
+  .bar .word{font-family:"Amiri",serif;font-size:22px;letter-spacing:.5px}
+  .bar .old{font-size:12.5px;color:var(--muted);letter-spacing:1px}
+
+  /* hero */
+  .hero{text-align:center;padding:26px 0 8px}
+  .eye{width:min(78vw,290px);height:auto;display:block;margin:6px auto 14px;
+       filter:drop-shadow(0 10px 34px rgba(201,169,97,.22))}
+  h1{
+    font-family:"Amiri",serif;font-weight:700;
+    font-size:clamp(46px,15vw,68px);
+    line-height:1.15;margin:10px 0 2px;letter-spacing:1px;
+    color:var(--gold-soft);
+  }
+  .pron{font-size:15px;color:var(--muted);letter-spacing:.5px;margin:0 0 2px}
+  .pron b{color:var(--sand);font-weight:600}
+  .meaning{font-size:16.5px;color:rgba(241,231,214,.86);max-width:34ch;margin:16px auto 0}
+  .note{font-size:13.5px;color:var(--muted);margin:14px auto 0;max-width:32ch}
+
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:36px 0 30px}
+
+  /* section labels */
+  .kicker{font-size:12px;letter-spacing:2.5px;color:var(--gold);margin:0 0 8px}
+  h2{font-family:"Amiri",serif;font-weight:700;font-size:26px;margin:0 0 10px;color:var(--sand)}
+
+  /* reserved assistant slot */
+  .slot{
+    border:1px dashed var(--line);border-radius:18px;
+    padding:22px 20px 24px;background:rgba(255,255,255,.015);
+  }
+  .badge{
+    display:inline-block;font-size:11.5px;letter-spacing:1.5px;
+    color:#0B1418;background:var(--gold);border-radius:999px;
+    padding:2px 12px 3px;font-weight:600;margin-bottom:12px;
+  }
+  .slot p{margin:0;font-size:14.5px;color:var(--muted);line-height:1.85}
+  .dots{display:flex;gap:6px;margin-top:16px;opacity:.5}
+  .dots i{width:6px;height:6px;border-radius:50%;background:var(--gold);display:block}
+
+  /* placeholder blocks */
+  .grid{display:grid;gap:14px;margin-top:14px}
+  .card{
+    border:1px solid rgba(241,231,214,.10);border-radius:16px;
+    padding:18px 18px 20px;background:rgba(255,255,255,.02);
+  }
+  .card h3{font-family:"Amiri",serif;font-size:20px;font-weight:700;margin:0 0 6px}
+  .card p{margin:0;font-size:13.5px;color:var(--muted)}
+  .card .ghost{display:block;height:8px;border-radius:6px;background:rgba(241,231,214,.07);margin-top:12px}
+  .card .ghost.s{width:62%}
+
+  footer{
+    margin-top:44px;padding-top:18px;border-top:1px solid rgba(241,231,214,.08);
+    text-align:center;font-size:12.5px;color:rgba(241,231,214,.42);letter-spacing:.5px
+  }
+  @media (min-width:560px){
+    .grid{grid-template-columns:1fr 1fr}
+    .slot{padding:26px 26px 28px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="bar">
+    <div class="word">أوجات</div>
+    <svg class="mark" viewBox="0 0 200 130" aria-hidden="true">
+      <g fill="none" stroke="#C9A961" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M30 46c25-20 85-24 130-8"/>
+        <path d="M34 76c28-24 84-26 122-10"/>
+        <path d="M34 76c28 16 86 16 122-10"/>
+        <path d="M84 90l-4 27"/>
+        <path d="M80 117c16 8 34 0 38-14 3-11-8-16-14-8"/>
+      </g>
+      <circle cx="92" cy="71" r="12" fill="#C9A961"/>
+    </svg>
+  </div>
+
+  <header class="hero">
+    <svg class="eye" viewBox="0 0 200 130" role="img" aria-label="عين حورس">
+      <g fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M30 46c25-20 85-24 130-8"/>
+        <path d="M34 76c28-24 84-26 122-10"/>
+        <path d="M34 76c28 16 86 16 122-10"/>
+        <path d="M84 90l-4 27"/>
+        <path d="M80 117c16 8 34 0 38-14 3-11-8-16-14-8"/>
+      </g>
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#E0C78C"/>
+          <stop offset="1" stop-color="#B8933F"/>
+        </linearGradient>
+      </defs>
+      <circle cx="92" cy="71" r="12" fill="#E0C78C"/>
+    </svg>
+
+    <h1>أوجات</h1>
+    <p class="pron"><b>وجدات</b> · عين حورس</p>
+    <p class="meaning">عين حورس، رمز الحماية والشفاء والكمال عند المصريين القدماء. بالنطق المصري القديم «وجدات»، ومعناها: السليمة الكاملة.</p>
+    <p class="note">دي أول نسخة من الصفحة، بنبنيها خطوة خطوة.</p>
+  </header>
+
+  <div class="rule"></div>
+
+  <section class="slot" aria-labelledby="assist">
+    <span class="badge">قريبًا</span>
+    <h2 id="assist">المساعد الذكي</h2>
+    <p>المكان ده محجوز لمساعد أوجات، اللي هيكلّم زوار الموقع ويكمّل معاهم. المساعد نفسه لسه مش شغال، وهنعلن هنا أول ما يبقى جاهز.</p>
+    <div class="dots"><i></i><i></i><i></i></div>
+  </section>
+
+  <section style="margin-top:34px" aria-labelledby="coming">
+    <p class="kicker">قيد الإنشاء</p>
+    <h2 id="coming">اللي جاي</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>الخدمات</h3>
+        <p>المحتوى بيتجهز.</p>
+        <span class="ghost"></span><span class="ghost s"></span>
+      </article>
+      <article class="card">
+        <h3>عن أوجات</h3>
+        <p>المحتوى بيتجهز.</p>
+        <span class="ghost"></span><span class="ghost s"></span>
+      </article>
+    </div>
+  </section>
+
+  <footer>أوجات · صفحة تجريبية · ٢٠٢٦</footer>
+</div>
+</body>
+</html>
