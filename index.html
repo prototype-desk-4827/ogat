@@ -79,6 +79,15 @@
   }
   .composer button:disabled{opacity:.45;cursor:default}
   .fineprint{font-size:11.5px;color:rgba(241,231,214,.38);text-align:center;margin:10px 4px 0;line-height:1.7}
+  .composer .clip{background:transparent;border:1px solid rgba(241,231,214,.18);color:var(--gold-soft);
+    border-radius:12px;padding:9px 11px;font-size:16px;line-height:1;cursor:pointer}
+  .composer .clip:disabled{opacity:.45;cursor:default}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px}
+  .chips:empty{display:none}
+  .chip{font-size:12px;color:var(--sand);background:rgba(201,169,97,.10);border:1px solid rgba(201,169,97,.28);
+    border-radius:999px;padding:5px 10px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip.up{opacity:.7;cursor:default}
+  .msg.att{font-size:12.5px;opacity:.85;padding:6px 10px}
 
   /* coming soon */
   .grid{display:grid;gap:12px;margin-top:12px}
@@ -156,12 +165,15 @@
         <div class="live"><i></i>متاحة</div>
       </div>
       <div class="log" id="log" role="log" aria-live="polite"></div>
+      <div class="chips" id="chips" aria-live="polite"></div>
       <form class="composer" id="composer" autocomplete="off">
+        <button type="button" class="clip" id="clip" aria-label="ارفع ملف لعين" title="ارفع ملف (PDF، صورة، Word، Excel)">📎</button>
+        <input id="file" type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.txt">
         <input id="input" type="text" name="m" placeholder="اكتب لعين…" maxlength="500" aria-label="رسالتك لعين">
         <button id="send" type="submit">إرسال</button>
       </form>
     </div>
-    <p class="fineprint">عين مساعدة ذكية على الموقع، مش شخص حقيقي. من فضلك متكتبش بيانات شخصية.<br>بعض الطلبات بتاخد وقت لأنها بتتنفذ يدويًا، وهيوصلك الرد هنا أول ما يجهز.</p>
+    <p class="fineprint">عين مساعدة ذكية على الموقع، مش شخص حقيقي. من فضلك متكتبش بيانات شخصية.<br>تقدر ترفع PDF أو صورة أو Word أو Excel لحد ١٠ ميجا، والملفات اللي بترفعها بتوصل لفريق الموقع وبتتخزن بشكل خاص.<br>بعض الطلبات بتاخد وقت لأنها بتتنفذ يدويًا، وهيوصلك الرد هنا أول ما يجهز.</p>
   </section>
 
   <section style="margin-top:30px" aria-labelledby="coming">
@@ -191,6 +203,11 @@
   var form = document.getElementById('composer');
   var input = document.getElementById('input');
   var sendBtn = document.getElementById('send');
+  var clip = document.getElementById('clip');
+  var fileEl = document.getElementById('file');
+  var chips = document.getElementById('chips');
+  var pending = [];
+  var MAXU = 10 * 1024 * 1024;
   var history = [];
   var busy = false;
   var pollTimer = null;
@@ -243,17 +260,64 @@
     } catch(e) {}
   }
 
+  clip.addEventListener('click', function(){ if (!busy) fileEl.click(); });
+  fileEl.addEventListener('change', async function(){
+    var f = fileEl.files && fileEl.files[0];
+    fileEl.value = '';
+    if (!f) return;
+    if (f.size > MAXU) { bubble('الملف أكبر من ١٠ ميجا. جرّب ملف أصغر.', 'err'); return; }
+    var chip = document.createElement('span');
+    chip.className = 'chip up';
+    chip.textContent = '⏳ ' + f.name;
+    chips.appendChild(chip);
+    clip.disabled = true;
+    try {
+      var fd = new FormData();
+      fd.append('session', session);
+      fd.append('file', f, f.name);
+      var r = await fetch(WORKER + '/upload', { method: 'POST', body: fd });
+      var d = await r.json().catch(function(){ return {}; });
+      if (d && d.ok){
+        pending.push(d);
+        chip.className = 'chip';
+        chip.textContent = '📎 ' + d.name + '  ✕';
+        chip.title = 'تشيل الملف';
+        chip.onclick = function(){
+          pending = pending.filter(function(x){ return x.id !== d.id; });
+          chip.remove();
+        };
+      } else {
+        chip.remove();
+        bubble(d && d.error === 'too big' ? 'الملف أكبر من ١٠ ميجا. جرّب ملف أصغر.' : 'مش عارفة أرفع الملف ده. جرّب PDF أو صورة أو Word أو Excel.', 'err');
+      }
+    } catch(e){
+      chip.remove();
+      bubble('الرفع فشل. جرّب تاني بعد شوية.', 'err');
+    }
+    clip.disabled = false;
+  });
+
   async function send(text){
     if (busy) return;
-    busy = true; sendBtn.disabled = true;
+    busy = true; sendBtn.disabled = true; clip.disabled = true;
+    var atts = pending.slice();
+    pending = []; chips.innerHTML = '';
     bubble(text, 'me');
-    history.push({ role:'user', text: text });
+    atts.forEach(function(a){
+      var c = document.createElement('div');
+      c.className = 'msg me att';
+      c.textContent = '📎 ' + a.name;
+      log.appendChild(c);
+      log.scrollTop = log.scrollHeight;
+    });
+    history.push({ role:'user', text: text + (atts.length ? ' [ملف: ' + atts.map(function(a){return a.name;}).join('، ') + ']' : '') });
     var t = typing();
     try {
       var r = await fetch(WORKER + '/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session: session, message: text, history: history.slice(-10) })
+        body: JSON.stringify({ session: session, message: text, history: history.slice(-10),
+          attachments: atts.map(function(a){ return { id: a.id, name: a.name, type: a.type, size: a.size }; }) })
       });
       var data = await r.json().catch(function(){ return {}; });
       t.remove();
@@ -270,15 +334,15 @@
       t.remove();
       bubble('النت قطع أو السيرفر مش متاح. جرّب تاني بعد شوية.', 'err');
     }
-    busy = false; sendBtn.disabled = false; input.focus();
+    busy = false; sendBtn.disabled = false; clip.disabled = false; input.focus();
   }
 
   form.addEventListener('submit', function(ev){
     ev.preventDefault();
     var v = input.value.trim();
-    if (!v) return;
+    if (!v && !pending.length) return;
     input.value = '';
-    send(v);
+    send(v || 'ده الملف اللي عايزكم تراجعوه.');
   });
 })();
 </script>
