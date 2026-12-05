@@ -89,6 +89,10 @@
   .composer .mic{background:transparent;border:1px solid rgba(241,231,214,.18);color:var(--gold-soft);
     border-radius:12px;padding:9px 11px;font-size:16px;line-height:1;cursor:pointer}
   .composer .mic.on{background:rgba(200,90,80,.18);border-color:rgba(200,90,80,.5);color:#F0B7AE}
+  .paused{display:none;padding:11px 14px;font-size:13px;line-height:1.7;text-align:center;
+    color:#EBC0B8;background:rgba(200,90,80,.10);border-top:1px solid rgba(200,90,80,.25)}
+  .paused.show{display:block}
+  .chat.is-paused .composer input,.chat.is-paused .composer button{opacity:.5}
   .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px}
   .chips:empty{display:none}
   .chip{font-size:12px;color:var(--sand);background:rgba(201,169,97,.10);border:1px solid rgba(201,169,97,.28);
@@ -173,6 +177,7 @@
         <div class="live"><i></i>متاحة</div>
       </div>
       <div class="log" id="log" role="log" aria-live="polite"></div>
+      <div class="paused" id="paused">عين متوقفة مؤقتًا. الشات هيرجع يشتغل قريب.</div>
       <div class="chips" id="chips" aria-live="polite"></div>
       <form class="composer" id="composer" autocomplete="off">
         <button type="button" class="clip" id="clip" aria-label="ارفع ملف لعين" title="ارفع ملف (PDF، صورة، Word، Excel)">📎</button>
@@ -249,6 +254,28 @@
   function say(text){ bubble(text, 'bot'); }
 
   bubble('أهلاً بيك في أوجات. أنا عين، مساعدة الموقع. تحكم على إيه؟', 'bot');
+
+  var pausedEl = document.getElementById('paused');
+  function setPaused(on, note){
+    if (!pausedEl) return;
+    if (on){
+      pausedEl.textContent = note || 'عين متوقفة مؤقتًا. الشات هيرجع يشتغل قريب.';
+      pausedEl.classList.add('show');
+      document.querySelector('.chat').classList.add('is-paused');
+      input.disabled = true; sendBtn.disabled = true; clip.disabled = true;
+      if (mic) mic.disabled = true;
+      input.placeholder = 'الشات متوقف مؤقتًا';
+    } else {
+      pausedEl.classList.remove('show');
+      document.querySelector('.chat').classList.remove('is-paused');
+      input.disabled = false; sendBtn.disabled = false; clip.disabled = false;
+      if (mic) mic.disabled = false;
+      input.placeholder = 'اكتب لعين…';
+    }
+  }
+  fetch(WORKER + '/health').then(function(r){ return r.json(); }).then(function(d){
+    if (d && d.paused) setPaused(true);
+  }).catch(function(){});
 
   function startPolling(){
     if (pollTimer) return;
@@ -376,7 +403,10 @@
       });
       var data = await r.json().catch(function(){ return {}; });
       t.remove();
-      if (data.busy){
+      if (data.paused){
+        setPaused(true);
+        say(data.reply || 'عين متوقفة مؤقتًا. الشات هيرجع يشتغل قريب.');
+      } else if (data.busy){
         say(data.reply || 'عين مشغولة شوية دلوقتي. جرّب تبعت تاني بعد دقيقة.');
       } else if (data.reply){
         say(data.reply);
