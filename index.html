@@ -296,11 +296,11 @@
         };
       } else {
         chip.remove();
-        bubble(d && d.error === 'too big' ? 'الملف أكبر من ١٠ ميجا. جرّب ملف أصغر.' : 'مش عارفة أرفع الملف ده. جرّب PDF أو صورة أو Word أو Excel.', 'err');
+        if (!pending.length) bubble(d && d.error === 'too big' ? 'الملف أكبر من ١٠ ميجا. جرّب ملف أصغر.' : 'مش عارفة أرفع الملف ده. جرّب PDF أو صورة أو Word أو Excel.', 'err');
       }
     } catch(e){
       chip.remove();
-      bubble('الرفع فشل. جرّب تاني بعد شوية.', 'err');
+      if (!pending.length) bubble('الرفع فشل. جرّب تاني بعد شوية.', 'err');
     }
     clip.disabled = false;
   });
