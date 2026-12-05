@@ -272,11 +272,19 @@
     chips.appendChild(chip);
     clip.disabled = true;
     try {
-      var fd = new FormData();
-      fd.append('session', session);
-      fd.append('file', f, f.name);
-      var r = await fetch(WORKER + '/upload', { method: 'POST', body: fd });
-      var d = await r.json().catch(function(){ return {}; });
+      var d = null;
+      for (var attempt = 0; attempt < 2 && !(d && d.ok); attempt++){
+        try {
+          var fd = new FormData();
+          fd.append('session', session);
+          fd.append('file', f, f.name);
+          var r = await fetch(WORKER + '/upload', { method: 'POST', body: fd });
+          d = await r.json().catch(function(){ return {}; });
+        } catch(e1) {
+          d = null;
+          if (attempt === 0) await new Promise(function(res){ setTimeout(res, 600); });
+        }
+      }
       if (d && d.ok){
         pending.push(d);
         chip.className = 'chip';
